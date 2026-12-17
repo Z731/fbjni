@@ -1,0 +1,17 @@
+registration 定义 JavaClass 并注册方法
+constructor 封装构造函数
+basic_methods 方法调用基础：Java 调用 C++ 与 C++ 调用 Java
+primitives 使用 Java 基本类型的方法
+strings 使用 Java 字符串的方法
+primitive_arrays 操作基本类型数组
+class_arrays 操作对象数组
+references 引用
+nested_class 定义嵌套类
+inheritance 定义子类
+fields 读取和设置字段
+jobject_jclass 使用 JObject 和 JClass
+simple_exceptions 捕获和抛出异常
+boxed 使用装箱类型
+iterables 使用可迭代对象
+collections 构建集合
+byte_buffer 使用直接字节缓冲区 ByteBuffer 传输数据

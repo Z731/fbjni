@@ -48,11 +48,13 @@ C++ 测试：8/8 通过
 Java/JNI 测试：通过
 Gradle 构建：成功
 
+
 Android真机上运行
 
 已在两台 Android 12 真机上运行成功：LIO-AN00m 和 PDNM00 均为 1/1 测试通过。测试验证了 fbjni 原生库加载、JNI 注册调用及 HybridData 行为。
 为支持真机验证，新增了 FbjniDeviceTest.java，并配置 Android instrumentation runner 和测试依赖。测试命令：./gradlew :fbjni:connectedDebugAndroidTest。同时更新了真机测试说明。
 本次运行了 instrumentation 测试，不是启动一个带界面的示例应用。
+
 
 启动一个带界面的示例应用
 
@@ -63,6 +65,32 @@ APK：fbjni-sample-debug.apk
 重新启动：adb shell am start -n com.facebook.fbjni.sample/.MainActivity
 
 
+运行fbjni-android
+
+已运行 fbjni-android 库的真机 instrumentation 测试：Huawei LIO-AN00m 和 OPPO PDNM00 各 1/1 通过。
+执行命令：./gradlew :fbjni:connectedDebugAndroidTest
+fbjni-android 是库模块，没有可单独启动的界面；带界面的应用在 fbjni-sample。
+
+
+运行fbjni-sample
+
+fbjni-sample 已在两台真机上启动并显示“检查通过”：
+Huawei LIO-AN00m
+OPPO PDNM00
+OPPO 首次启动后停留在桌面，我显式重启 Activity 后确认运行成功。示例 APK：fbjni-sample-debug.apk。界面入口：MainActivity.java。
+
+
+运行fbjni-java-only
+
+Gradle 配置所有子项目时需要 Android SDK 环境变量；我会补上本机 SDK 路径后重跑该模块测试。
+fbjni-java-only 测试运行成功，Gradle 构建通过。执行任务：:fbjni-java-only:test。首次运行因未设置 Android SDK 路径未通过，补上 SDK 和主机 JNI 库路径后重跑成功。
+
+
+运行scripts/run-host-tests.sh
+
+我会按脚本要求设置 JDK、Android SDK 和原生库环境，然后完整运行主机 C++ 与 Java/JNI 测试。
+run-host-tests.sh 运行成功：C++ 测试 8/8 通过，fbjni-java-only:test 构建成功。
+
 
 
 安装
@@ -71,6 +99,7 @@ APK：fbjni-sample-debug.apk
 
 
 
+将docs目录下英文文档翻译出中文版，新文件命名为*_zh.md/.txt
 
 总结
 总结项目
