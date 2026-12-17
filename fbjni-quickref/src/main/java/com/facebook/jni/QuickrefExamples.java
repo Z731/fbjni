@@ -44,15 +44,19 @@ public final class QuickrefExamples {
 
   private QuickrefExamples() {}
 
+  static void initialize() {
+    if (!NativeLoader.isInitialized()) {
+      NativeLoader.init(new SystemDelegate());
+    }
+    NativeLoader.loadLibrary("fbjni");
+    NativeLoader.loadLibrary("doc_tests");
+    NativeLoader.loadLibrary("quickref_extras");
+  }
+
   public static synchronized List<Result> runAll() {
     List<Result> results = new ArrayList<>();
     try {
-      if (!NativeLoader.isInitialized()) {
-        NativeLoader.init(new SystemDelegate());
-      }
-      NativeLoader.loadLibrary("fbjni");
-      NativeLoader.loadLibrary("doc_tests");
-      NativeLoader.loadLibrary("quickref_extras");
+      initialize();
     } catch (RuntimeException | LinkageError e) {
       results.add(new Result("加载原生库", e.toString(), false));
       return results;

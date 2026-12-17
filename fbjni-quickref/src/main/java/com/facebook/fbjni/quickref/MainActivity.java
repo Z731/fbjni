@@ -18,16 +18,22 @@ package com.facebook.fbjni.quickref;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import com.facebook.jni.QuickrefExamples;
+import com.facebook.jni.QuickrefFunctions;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
   private Button runButton;
   private TextView resultsView;
+  private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -46,11 +52,21 @@ public class MainActivity extends Activity {
     runButton.setText("运行全部示例");
     layout.addView(runButton);
 
+    LinearLayout content = new LinearLayout(this);
+    content.setOrientation(LinearLayout.VERTICAL);
     resultsView = new TextView(this);
     resultsView.setTextSize(16);
     resultsView.setTextIsSelectable(true);
+    content.addView(resultsView);
+
+    TextView note = new TextView(this);
+    note.setText("以下为可独立运行的速查接口示例。JavaClass、引用类型等模板在编译期使用，不能直接作为按钮运行。");
+    content.addView(note);
+    for (QuickrefFunctions.Function function : QuickrefFunctions.all()) {
+      addFunction(content, function);
+    }
     ScrollView scroll = new ScrollView(this);
-    scroll.addView(resultsView);
+    scroll.addView(content);
     layout.addView(scroll);
     setContentView(layout);
 
@@ -61,7 +77,7 @@ public class MainActivity extends Activity {
   private void runExamples() {
     runButton.setEnabled(false);
     resultsView.setText("正在运行示例…");
-    new Thread(() -> {
+    executor.execute(() -> {
       List<QuickrefExamples.Result> results = QuickrefExamples.runAll();
       int passed = 0;
       StringBuilder details = new StringBuilder();
@@ -75,9 +91,67 @@ public class MainActivity extends Activity {
       }
       String text = "通过 " + passed + " / " + results.size() + " 项\n\n" + details;
       runOnUiThread(() -> {
+        if (isFinishing() || isDestroyed()) {
+          return;
+        }
         resultsView.setText(text);
         runButton.setEnabled(true);
       });
-    }, "quickref-examples").start();
+    });
+  }
+
+  private void addFunction(LinearLayout content, QuickrefFunctions.Function function) {
+    TextView title = new TextView(this);
+    title.setText(function.name);
+    title.setTextSize(18);
+    content.addView(title);
+
+    EditText input;
+    if (function.inputHint != null) {
+      input = new EditText(this);
+      input.setSingleLine(true);
+      input.setHint(function.inputHint);
+      input.setText(function.defaultInput);
+      content.addView(input);
+    } else {
+      input = null;
+    }
+
+    Button button = new Button(this);
+    button.setText("运行 " + function.name);
+    content.addView(button);
+    TextView result = new TextView(this);
+    result.setText("尚未运行");
+    result.setTextIsSelectable(true);
+    content.addView(result);
+
+    button.setOnClickListener(view -> {
+      String value = input == null ? "" : input.getText().toString();
+      button.setEnabled(false);
+      result.setText("正在运行…");
+      executor.execute(() -> {
+        String text;
+        try {
+          text = "结果：" + function.execute(value);
+        } catch (Exception | LinkageError | AssertionError error) {
+          Log.e("FbjniQuickref", "运行失败：" + function.name, error);
+          text = "运行失败：" + error;
+        }
+        String finalText = text;
+        runOnUiThread(() -> {
+          if (isFinishing() || isDestroyed()) {
+            return;
+          }
+          result.setText(finalText);
+          button.setEnabled(true);
+        });
+      });
+    });
+  }
+
+  @Override
+  protected void onDestroy() {
+    executor.shutdown();
+    super.onDestroy();
   }
 }

@@ -17,10 +17,13 @@
 package com.facebook.fbjni.quickref;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.facebook.jni.QuickrefExamples;
+import com.facebook.jni.QuickrefFunctions;
 import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -39,5 +42,33 @@ public class QuickrefExamplesTest {
     for (QuickrefExamples.Result result : results) {
       assertTrue(result.name + ": " + result.detail, result.passed);
     }
+  }
+
+  @Test
+  public void individualFunctionsSupportDefaultAndCustomInputs() {
+    List<QuickrefFunctions.Function> functions = QuickrefFunctions.all();
+    assertEquals(22, functions.size());
+    for (QuickrefFunctions.Function function : functions) {
+      assertNotNull(function.name, function.execute(
+          function.defaultInput == null ? "" : function.defaultInput));
+    }
+    assertEquals("17", find("Java 基本类型参数").execute("2,3,4"));
+    assertEquals("[4, 5, 9]", find("JArrayInt / pin / getRegion").execute("4,5"));
+    assertEquals("10.5", find("装箱与拆箱").execute("7"));
+    try {
+      find("Java 基本类型参数").execute("1,2");
+      fail("缺少参数时应报告输入错误");
+    } catch (IllegalArgumentException expected) {
+      assertTrue(expected.getMessage().contains("3"));
+    }
+  }
+
+  private static QuickrefFunctions.Function find(String name) {
+    for (QuickrefFunctions.Function function : QuickrefFunctions.all()) {
+      if (name.equals(function.name)) {
+        return function;
+      }
+    }
+    throw new AssertionError("找不到功能：" + name);
   }
 }
