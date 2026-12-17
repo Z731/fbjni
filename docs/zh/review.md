@@ -276,11 +276,12 @@ sequenceDiagram
 
 ```sh
 ./gradlew assembleDebug
+./gradlew :fbjni:connectedDebugAndroidTest
 unzip -p fbjni-android/build/outputs/aar/fbjni-debug.aar prefab/prefab.json | grep -Fq '"name": "fbjni"'
 scripts/run-host-tests.sh
 ```
 
-检查点：第二条只检查元数据名称；脚本先 `make test`，再配置原生库搜索路径执行 `:fbjni-java-only:test`。`modified_utf8_test`、`utf16toUTF8_test` 是两个 CTest 可执行目标，并非只有两个断言。[simple_fixed_string_tests.cpp](../../test/jni/simple_fixed_string_tests.cpp) 存在但未列入当前测试 CMake。`no_rtti` 使用公共编译选项，不能据名称宣称验证过 `-fno-rtti`。这些工作流没有提供 Android 真机覆盖或性能基准。
+检查点：`:fbjni:connectedDebugAndroidTest` 需要已连接的 Android 设备或模拟器；它运行 Android instrumentation 测试，覆盖 fbjni 原生库加载与 JNI 注册。Prefab 命令只检查元数据名称；主机测试脚本先 `make test`，再配置原生库搜索路径执行 `:fbjni-java-only:test`。`modified_utf8_test`、`utf16toUTF8_test` 是两个 CTest 可执行目标，并非只有两个断言。[simple_fixed_string_tests.cpp](../../test/jni/simple_fixed_string_tests.cpp) 存在但未列入当前测试 CMake。`no_rtti` 使用公共编译选项，不能据名称宣称验证过 `-fno-rtti`。CI 工作流目前没有执行 Android 真机测试或性能基准。
 
 ## 8. 直接依赖、开源项目与工具链接
 

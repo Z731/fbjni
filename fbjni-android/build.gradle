@@ -40,6 +40,7 @@ android {
         targetSdkVersion 36
         buildConfigField "boolean", "IS_INTERNAL_BUILD", 'true'
         namespace "com.facebook.fbjni"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         sourceSets {
             main {
@@ -84,4 +85,6 @@ dependencies {
     testCompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     testCompileOnly 'com.facebook.infer.annotation:infer-annotation:0.18.0'
     implementation 'com.facebook.soloader:nativeloader:0.10.5'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
