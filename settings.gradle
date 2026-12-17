@@ -26,6 +26,7 @@ include(
     ":fbjni",
     ":fbjni-java-only",
     ":fbjni-sample",
+    ":fbjni-quickref",
 )
 
 project(":fbjni").projectDir = file("fbjni-android")

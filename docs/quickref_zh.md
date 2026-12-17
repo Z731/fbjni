@@ -1,5 +1,17 @@
 # 快速参考
 
+可在 Android 设备或模拟器上运行配套应用，逐项查看以下 18 个主题的执行结果：
+
+```sh
+./gradlew :fbjni-quickref:installDebug
+adb shell am start -n com.facebook.fbjni.quickref/.MainActivity
+./gradlew :fbjni-quickref:connectedDebugAndroidTest
+```
+
+多台设备连接时，使用 `adb -s <设备序列号>` 指定启动目标。应用复用
+`test/jni/doc_tests.cpp` 中的原生示例，并对对象数组、嵌套类、
+`noexcept` 和待处理 JNI 异常提供补充演示。
+
 - [定义 JavaClass 并注册方法](#registration)
 - [封装构造函数](#constructor)
 - [方法调用基础：Java 调用 C++ 与 C++ 调用 Java](#basic_methods)
