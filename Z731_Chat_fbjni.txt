@@ -50,6 +50,19 @@ Gradle 构建：成功
 
 Android真机上运行
 
+已在两台 Android 12 真机上运行成功：LIO-AN00m 和 PDNM00 均为 1/1 测试通过。测试验证了 fbjni 原生库加载、JNI 注册调用及 HybridData 行为。
+为支持真机验证，新增了 FbjniDeviceTest.java，并配置 Android instrumentation runner 和测试依赖。测试命令：./gradlew :fbjni:connectedDebugAndroidTest。同时更新了真机测试说明。
+本次运行了 instrumentation 测试，不是启动一个带界面的示例应用。
+
+启动一个带界面的示例应用
+
+已创建并启动带界面的 fbjni 示例应用，目前在 Huawei LIO-AN00m 和 OPPO PDNM00 两台真机上运行。界面自动显示“检查通过”，验证了原生库加载、JNI 调用和 HybridData 生命周期；也可点击按钮重跑。
+应用入口：MainActivity.java
+APK：fbjni-sample-debug.apk
+构建命令：./gradlew :fbjni-sample:assembleDebug
+重新启动：adb shell am start -n com.facebook.fbjni.sample/.MainActivity
+
+
 
 
 安装

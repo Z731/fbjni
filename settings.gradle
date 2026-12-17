@@ -25,6 +25,7 @@ pluginManagement {
 include(
     ":fbjni",
     ":fbjni-java-only",
+    ":fbjni-sample",
 )
 
 project(":fbjni").projectDir = file("fbjni-android")
