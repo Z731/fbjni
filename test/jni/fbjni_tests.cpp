@@ -23,6 +23,7 @@
 #include <system_error>
 #include <thread>
 #include <type_traits>
+#include <vector>
 
 #include <fbjni/JThread.h>
 #include <fbjni/fbjni.h>

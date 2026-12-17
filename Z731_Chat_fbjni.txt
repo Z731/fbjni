@@ -12,10 +12,40 @@
 总结为md文档
 
 
+
+
+
 编译
+
+编译成功。
+构建产物：fbjni-debug.aar
+构建命令：ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew assembleDebug
+
+
+
+
+运行
+
+运行失败。
+执行了 run-host-tests.sh，C++ 编译阶段因缺少 cxxabi.h 头文件停止：
+fatal error: 'cxxabi.h' file not found
+未运行后续 Java/JNI 测试。无需修改代码。
+
+修复
+
+修复完成：
+血缘：补齐 Clang 缺失的 cxxabi.h 和 __cxxabi_config.h
+测试源码：在 fbjni_tests.cpp 增加了缺失的 <vector> 引用
+验证结果：
+C++ 测试：8 项全部通过
+Java/JNI Gradle 测试：构建成功
+
+
+
+
+
 安装
 测试
-运行
 
 
 
