@@ -154,6 +154,11 @@ public class MainActivity extends Activity {
     title.setTextSize(18);
     content.addView(title);
 
+    TextView description = new TextView(this);
+    description.setText(function.description);
+    description.setTextSize(14);
+    content.addView(description);
+
     EditText input;
     if (function.inputHint != null) {
       input = new EditText(this);

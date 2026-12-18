@@ -52,6 +52,8 @@ public class QuickrefExamplesTest {
     List<QuickrefFunctions.Function> functions = QuickrefFunctions.all();
     assertEquals(22, functions.size());
     for (QuickrefFunctions.Function function : functions) {
+      assertNotNull(function.description, function.description);
+      assertTrue(function.description, !function.description.trim().isEmpty());
       assertNotNull(function.name, function.execute(
           function.defaultInput == null ? "" : function.defaultInput));
     }
@@ -77,6 +79,8 @@ public class QuickrefExamplesTest {
       assertEquals(24, functions.size());
       assertEquals(46, QuickrefFunctions.all().size() + functions.size());
       for (QuickrefFunctions.Function function : functions) {
+        assertNotNull(function.description, function.description);
+        assertTrue(function.description, !function.description.trim().isEmpty());
         assertNotNull(function.name, function.execute(
             function.defaultInput == null ? "" : function.defaultInput));
       }
