@@ -26,6 +26,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import com.facebook.jni.QuickrefExamples;
 import com.facebook.jni.QuickrefFunctions;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,6 +34,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
   private Button runButton;
   private TextView resultsView;
+  private final List<FunctionView> functionViews = new ArrayList<>();
   private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
   @Override
@@ -49,7 +51,7 @@ public class MainActivity extends Activity {
     layout.addView(title);
 
     runButton = new Button(this);
-    runButton.setText("运行全部示例");
+    runButton.setText("一键运行全部功能");
     layout.addView(runButton);
 
     LinearLayout content = new LinearLayout(this);
@@ -84,6 +86,13 @@ public class MainActivity extends Activity {
   private void runExamples() {
     runButton.setEnabled(false);
     resultsView.setText("正在运行示例…");
+    List<FunctionRun> runs = new ArrayList<>();
+    for (FunctionView functionView : functionViews) {
+      functionView.result.setText("等待一键运行…");
+      functionView.button.setEnabled(false);
+      runs.add(new FunctionRun(
+          functionView.function, functionView.value(), functionView.result));
+    }
     executor.execute(() -> {
       List<QuickrefExamples.Result> results = QuickrefExamples.runAll();
       int passed = 0;
@@ -96,13 +105,45 @@ public class MainActivity extends Activity {
             .append(result.name).append("\n")
             .append(result.detail).append("\n\n");
       }
-      String text = "通过 " + passed + " / " + results.size() + " 项\n\n" + details;
+      int functionPassed = 0;
+      int functionFailed = 0;
+      StringBuilder functionDetails = new StringBuilder();
+      for (FunctionRun run : runs) {
+        String text;
+        try {
+          text = "结果：" + run.function.execute(run.value);
+          functionPassed++;
+        } catch (Exception | LinkageError | AssertionError error) {
+          Log.e("FbjniQuickref", "运行失败：" + run.function.name, error);
+          text = "运行失败：" + error;
+          functionFailed++;
+        }
+        final String finalText = text;
+        functionDetails.append(run.function.name).append("：")
+            .append(text).append("\n\n");
+        runOnUiThread(() -> {
+          if (isFinishing() || isDestroyed()) {
+            return;
+          }
+          run.result.setText(finalText);
+        });
+      }
+      int totalPassed = passed + functionPassed;
+      int total = results.size() + functionPassed + functionFailed;
+      String text = "文档章节通过 " + passed + " / " + results.size() + " 项\n"
+          + "独立功能通过 " + functionPassed + " / " + (functionPassed + functionFailed) + " 项\n"
+          + "全部通过 " + totalPassed + " / " + total + " 项\n\n"
+          + "文档章节：\n" + details
+          + "独立功能：\n" + functionDetails;
       runOnUiThread(() -> {
         if (isFinishing() || isDestroyed()) {
           return;
         }
         resultsView.setText(text);
         runButton.setEnabled(true);
+        for (FunctionView functionView : functionViews) {
+          functionView.button.setEnabled(true);
+        }
       });
     });
   }
@@ -131,6 +172,8 @@ public class MainActivity extends Activity {
     result.setText("尚未运行");
     result.setTextIsSelectable(true);
     content.addView(result);
+    FunctionView functionView = new FunctionView(function, input, button, result);
+    functionViews.add(functionView);
 
     button.setOnClickListener(view -> {
       String value = input == null ? "" : input.getText().toString();
@@ -154,6 +197,43 @@ public class MainActivity extends Activity {
         });
       });
     });
+  }
+
+  private static final class FunctionView {
+    final QuickrefFunctions.Function function;
+    final EditText input;
+    final Button button;
+    final TextView result;
+
+    FunctionView(
+        QuickrefFunctions.Function function,
+        EditText input,
+        Button button,
+        TextView result) {
+      this.function = function;
+      this.input = input;
+      this.button = button;
+      this.result = result;
+    }
+
+    String value() {
+      return input == null ? "" : input.getText().toString();
+    }
+  }
+
+  private static final class FunctionRun {
+    final QuickrefFunctions.Function function;
+    final String value;
+    final TextView result;
+
+    FunctionRun(
+        QuickrefFunctions.Function function,
+        String value,
+        TextView result) {
+      this.function = function;
+      this.value = value;
+      this.result = result;
+    }
   }
 
   @Override

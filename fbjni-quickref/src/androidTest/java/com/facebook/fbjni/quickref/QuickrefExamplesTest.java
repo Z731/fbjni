@@ -75,6 +75,7 @@ public class QuickrefExamplesTest {
     try {
       List<QuickrefFunctions.Function> functions = QuickrefFunctions.platform(activity);
       assertEquals(24, functions.size());
+      assertEquals(46, QuickrefFunctions.all().size() + functions.size());
       for (QuickrefFunctions.Function function : functions) {
         assertNotNull(function.name, function.execute(
             function.defaultInput == null ? "" : function.defaultInput));
