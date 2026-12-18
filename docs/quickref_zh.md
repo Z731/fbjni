@@ -12,7 +12,8 @@ adb shell am start -n com.facebook.fbjni.quickref/.MainActivity
 `test/jni/doc_tests.cpp` 中的原生示例，并对对象数组、嵌套类、
 `noexcept` 和待处理 JNI 异常提供补充演示。
 应用支持逐项运行速查示例；有输入参数的功能提供可编辑的默认值。
-目前功能覆盖本速查文档的示例，并非 fbjni 全部公开接口。
+此外还提供 Context、Parcel、缓冲区、线程及可读通道接口示例。
+目前功能尚未覆盖 fbjni 全部公开接口。
 
 - [定义 JavaClass 并注册方法](#registration)
 - [封装构造函数](#constructor)

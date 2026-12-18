@@ -21,7 +21,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import android.app.Activity;
+import android.content.Intent;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 import com.facebook.jni.QuickrefExamples;
 import com.facebook.jni.QuickrefFunctions;
 import java.util.List;
@@ -63,8 +66,60 @@ public class QuickrefExamplesTest {
     }
   }
 
+  @Test
+  public void platformFunctionsUseRealAndroidApis() {
+    Intent intent = new Intent(
+        InstrumentationRegistry.getInstrumentation().getTargetContext(), MainActivity.class);
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    Activity activity = InstrumentationRegistry.getInstrumentation().startActivitySync(intent);
+    try {
+      List<QuickrefFunctions.Function> functions = QuickrefFunctions.platform(activity);
+      assertEquals(24, functions.size());
+      for (QuickrefFunctions.Function function : functions) {
+        assertNotNull(function.name, function.execute(
+            function.defaultInput == null ? "" : function.defaultInput));
+      }
+      assertEquals(activity.getPackageName(),
+          find(functions, "AContext::getPackageName").execute(""));
+      assertEquals(activity.getCacheDir().getAbsolutePath(),
+          find(functions, "AContext::getCacheDir / JFile::getAbsolutePath").execute(""));
+      assertEquals(activity.getFilesDir().getAbsolutePath(),
+          find(functions, "AContext::getFilesDir / JFile::getAbsolutePath").execute(""));
+      assertEquals("true", find(functions, "JByteBuffer::allocateDirect").execute("8"));
+      assertEquals("true", find(functions, "JBuffer::isDirect").execute("8"));
+      assertEquals("true", find(functions, "JBuffer::getDirectAddress").execute("8"));
+      assertEquals("true", find(functions, "JByteBuffer::getDirectBytes").execute("8"));
+      assertEquals("12", find(functions, "JBuffer::getDirectCapacity").execute("12"));
+      assertEquals("12", find(functions, "JByteBuffer::getDirectSize").execute("12"));
+      assertEquals("0", find(functions, "JBuffer::rewind").execute("8"));
+      assertEquals("7,8", find(functions, "JByteBuffer::wrapBytes").execute(""));
+      assertEquals("BIG_ENDIAN", find(functions, "JByteOrder::bigEndian").execute(""));
+      assertEquals("LITTLE_ENDIAN", find(functions, "JByteOrder::littleEndian").execute(""));
+      assertEquals("LITTLE_ENDIAN", find(functions, "JByteBuffer::order").execute(""));
+      assertEquals("执行次数：1", find(functions, "JThread::create / start / join").execute(""));
+      assertEquals("执行次数：1", find(functions, "JThread::create（命名线程）").execute("worker"));
+      assertEquals("quickref-test", find(functions, "JThread::setName").execute("quickref-test"));
+      assertEquals("5", find(functions, "JThread::setPriority").execute("5"));
+      assertEquals("3", find(functions, "JReadableByteChannel::read").execute("abc"));
+      assertEquals("-1", find(functions, "JReadableByteChannel::read").execute(""));
+      try {
+        find(functions, "JBuffer::getDirectCapacity").execute("0");
+        fail("无效容量应报告错误");
+      } catch (IllegalArgumentException expected) {
+        assertTrue(expected.getMessage().contains("capacity"));
+      }
+    } finally {
+      InstrumentationRegistry.getInstrumentation().runOnMainSync(activity::finish);
+    }
+  }
+
   private static QuickrefFunctions.Function find(String name) {
-    for (QuickrefFunctions.Function function : QuickrefFunctions.all()) {
+    return find(QuickrefFunctions.all(), name);
+  }
+
+  private static QuickrefFunctions.Function find(
+      List<QuickrefFunctions.Function> functions, String name) {
+    for (QuickrefFunctions.Function function : functions) {
       if (name.equals(function.name)) {
         return function;
       }

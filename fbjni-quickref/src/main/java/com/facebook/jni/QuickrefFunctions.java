@@ -16,6 +16,12 @@
 
 package com.facebook.jni;
 
+import android.app.Activity;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.channels.Channels;
+import java.nio.channels.ReadableByteChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Collections;
@@ -171,6 +177,67 @@ public final class QuickrefFunctions {
 
   public static List<Function> all() {
     return FUNCTIONS;
+  }
+
+  public static List<Function> platform(Activity activity) {
+    return Collections.unmodifiableList(Arrays.asList(
+        function("AContext::getPackageName", input ->
+            QuickrefExtras.contextOperation(activity, "package")),
+        function("AContext::getCacheDir / JFile::getAbsolutePath", input ->
+            QuickrefExtras.contextOperation(activity, "cache")),
+        function("AContext::getFilesDir / JFile::getAbsolutePath", input ->
+            QuickrefExtras.contextOperation(activity, "files")),
+        function("AContext::getApplication", input ->
+            QuickrefExtras.contextOperation(activity, "application")),
+        function("AParcel::obtain / recycle", input -> QuickrefExtras.parcelOperation()),
+        bufferFunction("JByteBuffer::allocateDirect", "allocate"),
+        bufferFunction("JBuffer::isDirect", "direct"),
+        bufferFunction("JBuffer::getDirectCapacity", "capacity"),
+        bufferFunction("JByteBuffer::getDirectSize", "size"),
+        bufferFunction("JBuffer::getDirectAddress", "address"),
+        bufferFunction("JByteBuffer::getDirectBytes", "bytes"),
+        bufferFunction("JBuffer::rewind", "rewind"),
+        bufferFunctionNoInput("JByteBuffer::wrapBytes", "wrap"),
+        bufferFunctionNoInput("JByteOrder::nativeOrder", "nativeOrder"),
+        bufferFunctionNoInput("JByteOrder::bigEndian", "bigEndian"),
+        bufferFunctionNoInput("JByteOrder::littleEndian", "littleEndian"),
+        bufferFunctionNoInput("JByteBuffer::order", "order"),
+        function("JThread::getCurrent", input ->
+            QuickrefExtras.threadOperation("current", "", 5)),
+        function("JThread::create / start / join", input ->
+            QuickrefExtras.threadOperation("create", "", 5)),
+        function("JThread::create（命名线程）", "线程名称", "fbjni-quickref", input ->
+            QuickrefExtras.threadOperation("createNamed", input, 5)),
+        function("JThread::getPriority", input ->
+            QuickrefExtras.threadOperation("priority", "fbjni-quickref", 5)),
+        function("JThread::setPriority", "优先级 1..10", "5", input -> {
+          int priority = Integer.parseInt(input.trim());
+          if (priority < 1 || priority > 10) {
+            throw new IllegalArgumentException("优先级必须在 1..10 之间");
+          }
+          return QuickrefExtras.threadOperation("setPriority", "fbjni-quickref", priority);
+        }),
+        function("JThread::setName", "线程名称", "fbjni-quickref-renamed", input ->
+            QuickrefExtras.threadOperation("setName", input, 5)),
+        function("JReadableByteChannel::read", "要读取的文本", "fbjni", input -> {
+          byte[] bytes = input.getBytes(StandardCharsets.UTF_8);
+          try (ReadableByteChannel channel =
+                   Channels.newChannel(new ByteArrayInputStream(bytes))) {
+            return Integer.toString(QuickrefExtras.readChannel(channel, 1024));
+          } catch (IOException e) {
+            throw new IllegalStateException("关闭通道失败", e);
+          }
+        })
+    ));
+  }
+
+  private static Function bufferFunction(String name, String operation) {
+    return function(name, "缓冲区容量 1..1024", "8", input ->
+        QuickrefExtras.bufferOperation(operation, Integer.parseInt(input.trim())));
+  }
+
+  private static Function bufferFunctionNoInput(String name, String operation) {
+    return function(name, input -> QuickrefExtras.bufferOperation(operation, 8));
   }
 
   private static Function function(String name, Operation operation) {

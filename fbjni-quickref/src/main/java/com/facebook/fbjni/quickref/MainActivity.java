@@ -65,6 +65,13 @@ public class MainActivity extends Activity {
     for (QuickrefFunctions.Function function : QuickrefFunctions.all()) {
       addFunction(content, function);
     }
+    TextView platformTitle = new TextView(this);
+    platformTitle.setText("Android 与 Java 平台接口");
+    platformTitle.setTextSize(20);
+    content.addView(platformTitle);
+    for (QuickrefFunctions.Function function : QuickrefFunctions.platform(this)) {
+      addFunction(content, function);
+    }
     ScrollView scroll = new ScrollView(this);
     scroll.addView(content);
     layout.addView(scroll);

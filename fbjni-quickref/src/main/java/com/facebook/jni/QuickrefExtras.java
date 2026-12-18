@@ -16,9 +16,17 @@
 
 package com.facebook.jni;
 
+import android.content.Context;
+import java.nio.channels.ReadableByteChannel;
+
 class QuickrefExtras {
   static native String[] classArrays(DataHolder[] values);
   static native int getValueUnchecked(DataHolder value);
   static native boolean isNested(Object value);
   static native void checkPendingException();
+  static native String contextOperation(Context context, String operation);
+  static native String parcelOperation();
+  static native String bufferOperation(String operation, int capacity);
+  static native String threadOperation(String operation, String name, int priority);
+  static native int readChannel(ReadableByteChannel channel, int capacity);
 }
